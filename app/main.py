@@ -1,25 +1,51 @@
 import sys
+import os
+from pathlib import Path
 
+BUILTINS = {"exit", "echo", "type"}
+def find_executable(cmd):
+    path_env = os.environ.get("PATH", "")
+    for directory in path_env.split(":"):
+        full_path = os.path.join(directory, cmd)
+        if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
+            return full_path
+    return None
 
 def main():
-    # TODO: Uncomment the code below to pass the first stage
-    sys.stdout.write("$ ")
-    pass
-
     while True:
-        command = input()
-        if command == "exit":
-            break
-        elif command[:4] == "echo":
-            print(f"{command[5:]}")
-        elif command[:4] == "type" and (command[5:] == "echo" or command[5:] == "exit" or command[5:] == "type"):
-            print(f"{command[5:]} is a shell builtin")
-        elif command[:4] == "type":
-            print(f"{command[5:]}: not found")
-        else:
-            print(f"{command}: command not found")
         sys.stdout.write("$ ")
+        sys.stdout.flush()
 
+        command = input().strip()
+        if not command:
+            continue
+
+        parts = command.split()
+        cmd = parts[0]
+
+        if cmd == "exit":
+            break
+
+        elif cmd == "echo":
+            print(" ".join(parts[1:]))
+
+        elif cmd == "type":
+            if len(parts) < 2:
+                continue
+
+            target = parts[1]
+
+            if target in BUILTINS:
+                print(f"{target} is a shell builtin")
+            else:
+                executable = find_executable(target)
+                if executable:
+                    print(f"{target} is {executable}")
+                else:
+                    print(f"{target}: not found")
+
+        else:
+            print(f"{cmd}: command not found")
 
 if __name__ == "__main__":
     main()
