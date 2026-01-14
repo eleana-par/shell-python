@@ -2,7 +2,7 @@ import sys
 import os
 import subprocess
 
-BUILTINS = {"exit", "echo", "type"}
+BUILTINS = {"exit", "echo", "type", "pwd"}
 def find_executable(cmd):
     path_env = os.environ.get("PATH", "")
     for directory in path_env.split(":"):
@@ -28,6 +28,9 @@ def main():
 
         elif cmd == "echo":
             print(" ".join(parts[1:]))
+
+        elif cmd == "pwd":
+            print(f"{os.getcwd()}")
 
         elif cmd == "type":
             if len(parts) < 2:
