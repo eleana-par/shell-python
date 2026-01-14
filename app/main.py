@@ -1,6 +1,6 @@
 import sys
 import os
-from pathlib import Path
+import subprocess
 
 BUILTINS = {"exit", "echo", "type"}
 def find_executable(cmd):
@@ -45,7 +45,12 @@ def main():
                     print(f"{target}: not found")
 
         else:
-            print(f"{cmd}: command not found")
+            executable = find_executable(cmd)
+            if executable:
+                subprocess.run([cmd] + parts[1:], executable=executable)
+            else:
+                print(f"{cmd}: command not found")
+
 
 if __name__ == "__main__":
     main()
