@@ -15,7 +15,8 @@ def handle_cd(parts):
     if len(parts) < 2:
         return
 
-    path = parts[1]
+    raw_path = parts[1]
+    path = os.path.expanduser(raw_path)
 
     if not os.path.isabs(path):
         path = os.path.abspath(path)
