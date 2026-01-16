@@ -2,7 +2,7 @@ import sys
 import os
 import subprocess
 
-BUILTINS = {"exit", "echo", "type", "pwd"}
+BUILTINS = {"exit", "echo", "type", "pwd", "cd"}
 def find_executable(cmd):
     path_env = os.environ.get("PATH", "")
     for directory in path_env.split(":"):
@@ -10,6 +10,21 @@ def find_executable(cmd):
         if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
             return full_path
     return None
+
+def handle_cd(parts):
+    if len(parts) < 2:
+        return
+
+    path = parts[1]
+
+    if not path.startswith("/"):
+        return
+
+    if os.path.isdir(path):
+        os.chdir(path)
+    else:
+        print(f"cd: {path}: No such file or directory")
+
 
 def main():
     while True:
@@ -31,6 +46,9 @@ def main():
 
         elif cmd == "pwd":
             print(f"{os.getcwd()}")
+
+        elif cmd == "cd":
+            handle_cd(parts)
 
         elif cmd == "type":
             if len(parts) < 2:
