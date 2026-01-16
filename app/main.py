@@ -17,8 +17,8 @@ def handle_cd(parts):
 
     path = parts[1]
 
-    if not path.startswith("/"):
-        return
+    if not os.path.isabs(path):
+        path = os.path.abspath(path)
 
     if os.path.isdir(path):
         os.chdir(path)
