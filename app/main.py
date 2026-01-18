@@ -1,6 +1,7 @@
 import sys
 import os
 import subprocess
+import shlex
 
 BUILTINS = {"exit", "echo", "type", "pwd", "cd"}
 def find_executable(cmd):
@@ -26,7 +27,6 @@ def handle_cd(parts):
     else:
         print(f"cd: {path}: No such file or directory")
 
-
 def main():
     while True:
         sys.stdout.write("$ ")
@@ -36,7 +36,7 @@ def main():
         if not command:
             continue
 
-        parts = command.split()
+        parts = shlex.split(command)
         cmd = parts[0]
 
         if cmd == "exit":
