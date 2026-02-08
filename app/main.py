@@ -12,6 +12,22 @@ def find_executable(cmd):
             return full_path
     return None
 
+def handle_redirection(parts):
+    redirect_file = None
+
+    if ">" in tokens:
+        i = tokens.index(">")
+        redirect_file = tokens[i + 1]
+        tokens = tokens[:i]
+
+    elif "1>" in tokens:
+        i = tokens.index("1>")
+        redirect_file = tokens[i + 1]
+        tokens = tokens[:i]
+
+    return tokens, redirect_file
+
+
 def handle_cd(parts):
     if len(parts) < 2:
         return
@@ -36,8 +52,20 @@ def main():
         if not command:
             continue
 
-        parts = shlex.split(command)
-        cmd = parts[0]
+        args = shlex.split(command)
+
+        redirect_file = None
+        if ">" in args:
+            i = args.index(">")
+            redirect_file = args[i + 1]
+            args = args[:i]
+        elif "1>" in args:
+            i = args.index("1>")
+            redirect_file = args[i + 1]
+            args = args[:i]
+
+        cmd = args[0]
+        parts = args
 
         if cmd == "exit":
             break
