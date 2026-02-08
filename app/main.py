@@ -12,20 +12,20 @@ def find_executable(cmd):
             return full_path
     return None
 
-def handle_redirection(parts):
+def handle_redirection(args):
     redirect_file = None
 
-    if ">" in tokens:
-        i = tokens.index(">")
-        redirect_file = tokens[i + 1]
-        tokens = tokens[:i]
+    if ">" in args:
+        i = args.index(">")
+        redirect_file = args[i + 1]
+        args = args[:i]
 
-    elif "1>" in tokens:
-        i = tokens.index("1>")
-        redirect_file = tokens[i + 1]
-        tokens = tokens[:i]
+    elif "1>" in args:
+        i = args.index("1>")
+        redirect_file = args[i + 1]
+        args = args[:i]
 
-    return tokens, redirect_file
+    return args, redirect_file
 
 
 def handle_cd(parts):
@@ -54,52 +54,62 @@ def main():
 
         args = shlex.split(command)
 
-        redirect_file = None
-        if ">" in args:
-            i = args.index(">")
-            redirect_file = args[i + 1]
-            args = args[:i]
-        elif "1>" in args:
-            i = args.index("1>")
-            redirect_file = args[i + 1]
-            args = args[:i]
+        args, redirect_file = handle_redirection(args)
+
+        if not args:
+            continue
 
         cmd = args[0]
         parts = args
 
-        if cmd == "exit":
-            break
+        stdout_target = None
+        if redirect_file:
+            stdout_target = open(redirect_file, "w")
+        try:
+            # -------- BUILTINS --------
+            if cmd == "exit":
+                break
 
-        elif cmd == "echo":
-            print(" ".join(parts[1:]))
 
-        elif cmd == "pwd":
-            print(f"{os.getcwd()}")
-
-        elif cmd == "cd":
-            handle_cd(parts)
-
-        elif cmd == "type":
-            if len(parts) < 2:
-                continue
-
-            target = parts[1]
-
-            if target in BUILTINS:
-                print(f"{target} is a shell builtin")
-            else:
-                executable = find_executable(target)
-                if executable:
-                    print(f"{target} is {executable}")
+            elif cmd == "echo":
+                output = " ".join(parts[1:])
+                if stdout_target:
+                    print(output, file=stdout_target)
                 else:
-                    print(f"{target}: not found")
+                    print(output)
 
-        else:
-            executable = find_executable(cmd)
-            if executable:
-                subprocess.run([cmd] + parts[1:], executable=executable)
+            elif cmd == "pwd":
+                print(f"{os.getcwd()}")
+
+            elif cmd == "cd":
+                handle_cd(parts)
+
+            elif cmd == "type":
+                if len(parts) < 2:
+                    continue
+
+                target = parts[1]
+
+                if target in BUILTINS:
+                    print(f"{target} is a shell builtin")
+                else:
+                    executable = find_executable(target)
+                    if executable:
+                        print(f"{target} is {executable}")
+                    else:
+                        print(f"{target}: not found")
+
+            # -------- EXTERNAL COMMANDS --------
             else:
-                print(f"{cmd}: command not found")
+                executable = find_executable(cmd)
+                if executable:
+                    subprocess.run(parts, stdout=stdout_target)
+                else:
+                    print(f"{cmd}: command not found")
+
+        finally:
+            if stdout_target:
+                stdout_target.close()
 
 
 if __name__ == "__main__":
